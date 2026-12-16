@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     cookieStore.set(AUTH_COOKIE, JSON.stringify(sessionUser), {
       httpOnly: true,
       sameSite: 'lax',
-      secure: false,
+      secure: process.env.AUTH_COOKIE_SECURE === 'true',
       path: '/',
       maxAge,
     });

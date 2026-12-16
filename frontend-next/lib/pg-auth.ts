@@ -31,6 +31,11 @@ const pool = new Pool({
   database: process.env.AUTH_DB_NAME || 'multisoft_informes',
   user: process.env.AUTH_DB_USER || 'postgres',
   password: process.env.AUTH_DB_PASSWORD || 'postgres',
+  connectionTimeoutMillis: 5000,
+  keepAlive: true,
+});
+pool.on('error', (error) => {
+  console.error('Idle PostgreSQL connection error:', error.message);
 });
 
 export async function validateNextSession(sessionKey: string, userId: number) {

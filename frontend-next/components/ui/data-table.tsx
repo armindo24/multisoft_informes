@@ -173,8 +173,8 @@ export function DataTable<T extends Record<string, unknown>>({
             {subtitle ? <p className={`${compact ? 'mt-0.5 text-xs' : 'mt-1 text-sm'} text-slate-500`}>{subtitle}</p> : null}
           </div>
 
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-            <label className="relative block min-w-[240px]">
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+            <label className={compact ? 'relative block min-w-0 sm:w-52' : 'relative block min-w-[240px]'}>
               <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
               <input
                 value={query}
@@ -183,11 +183,11 @@ export function DataTable<T extends Record<string, unknown>>({
                   setPage(1);
                 }}
                 placeholder="Buscar en la tabla"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-slate-400"
+                className={`w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 outline-none transition focus:border-slate-400 ${compact ? 'h-8 text-xs' : 'py-2 text-sm'}`}
               />
             </label>
 
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            <div className={`grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>button]:whitespace-nowrap ${compact ? '[&>button]:h-8 [&>button]:py-0 [&>button]:text-xs' : ''}`}>
               <ReportNoticeButton reportTitle={title} detailHint={subtitle} />
               <ReportTaskButton reportTitle={title} taskModule={taskModule} detailHint={subtitle} />
               {scheduleConfig ? (
@@ -217,7 +217,7 @@ export function DataTable<T extends Record<string, unknown>>({
       ) : (
         <>
           <div className="max-h-[72vh] overflow-auto">
-            <table className={`min-w-[920px] divide-y divide-slate-200 text-sm ${tableClassName || ''}`}>
+            <table className={`w-full min-w-[920px] divide-y divide-slate-200 ${compact ? 'text-xs [&_td]:py-2 [&_th]:py-2' : 'text-sm'} ${tableClassName || ''}`}>
               <thead className="sticky top-0 z-[1] bg-slate-50 text-left text-slate-600 shadow-[0_1px_0_#e2e8f0]">
                 <tr>
                   {normalizedColumns.map((column) => (

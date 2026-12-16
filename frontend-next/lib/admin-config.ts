@@ -1,3 +1,4 @@
+import { getNodeApiBaseUrl } from './node-api-url';
 import { ensureFirstLoginTable } from '@/lib/pg-auth';
 import { Pool } from 'pg';
 import nodemailer from 'nodemailer';
@@ -25,9 +26,14 @@ const pool = new Pool({
   database: process.env.AUTH_DB_NAME || 'multisoft_informes',
   user: process.env.AUTH_DB_USER || 'postgres',
   password: process.env.AUTH_DB_PASSWORD || 'postgres',
+  connectionTimeoutMillis: 5000,
+  keepAlive: true,
+});
+pool.on('error', (error) => {
+  console.error('Idle PostgreSQL connection error:', error.message);
 });
 
-const NODE_API_BASE = process.env.NEXT_PUBLIC_NODE_API_URL || 'http://localhost:3000/api/v1';
+const NODE_API_BASE = getNodeApiBaseUrl();
 const DEFAULT_MAX_ACTIVE_SESSIONS_PER_USER = Math.max(1, Number(process.env.MAX_ACTIVE_SESSIONS_PER_USER || 3));
 const MAX_SESSION_LIMIT = 20;
 const DEFAULT_GROUPS = ['Admin', 'Finanzas', 'Ventas', 'Compras', 'Stock', 'Registraciones', 'Migraciones', 'Configuracion'];

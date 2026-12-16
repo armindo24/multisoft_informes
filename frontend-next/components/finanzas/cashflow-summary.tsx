@@ -39,14 +39,13 @@ export function CashflowSummary({
   ];
 
   return (
-    <div className="card p-5">
-      <h2 className="text-lg font-semibold text-slate-900">Flujo de caja mensual</h2>
-      <p className="mt-1 text-sm text-slate-500">Resumen gerencial del corte mensual usando el endpoint actual de flowcash.</p>
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+    <div className="card px-3 py-2.5">
+      <h2 className="text-sm font-semibold text-slate-900">Flujo de caja mensual</h2>
+      <div className="mt-2 grid grid-cols-2 gap-2 xl:grid-cols-4">
         {cards.map((card) => (
-          <div key={card.title} className="rounded-xl border border-slate-200 p-4">
-            <p className="text-sm text-slate-500">{card.title}</p>
-            <p className="mt-2 text-2xl font-bold text-slate-900">{card.value}</p>
+          <div key={card.title} className="min-w-0 rounded-lg border border-slate-200 px-3 py-2">
+            <p className="text-xs text-slate-500">{card.title}</p>
+            <p className="mt-1 break-words text-lg font-bold text-slate-900">{card.value}</p>
             <p className="mt-1 text-xs text-slate-500">{card.helper}</p>
           </div>
         ))}

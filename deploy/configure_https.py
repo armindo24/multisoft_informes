@@ -1,0 +1,66 @@
+"""Genera certificados y configuracion por cliente. Ejecutar en Linux con Python 3 y OpenSSL."""
+import argparse
+import ipaddress
+import pathlib
+import re
+import subprocess
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--hostname', default='informes.multisoft')
+    parser.add_argument('--server-ip', required=True)
+    parser.add_argument('--output', required=True, help='Directorio privado fuera del repositorio')
+    parser.add_argument('--renew', action='store_true', help='Renovar certificado conservando la CA')
+    args = parser.parse_args()
+    host = args.hostname.lower()
+    if len(host) > 253 or not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+', host):
+        parser.error('Nombre DNS invalido')
+    ipaddress.ip_address(args.server_ip)
+    output = pathlib.Path(args.output).resolve()
+    repo = pathlib.Path(__file__).resolve().parent.parent
+    if output == repo or repo in output.parents:
+        parser.error('Los certificados privados deben guardarse fuera del repositorio')
+    output.mkdir(parents=True, exist_ok=True, mode=0o700)
+    output.chmod(0o700)
+
+    def run(*params):
+        subprocess.run(['openssl', *params], cwd=output, check=True)
+
+    ca_key, ca_cert = output / 'root.key', output / 'multisoft-root.crt'
+    if ca_key.exists() != ca_cert.exists():
+        parser.error('CA incompleta: restaure la copia de seguridad antes de continuar')
+    if not ca_key.exists():
+        run('req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-sha256', '-days', '3650',
+            '-keyout', 'root.key', '-out', 'multisoft-root.crt',
+            '-subj', '/O=Multisoft/CN=Multisoft CA ' + host,
+            '-addext', 'basicConstraints=critical,CA:TRUE,pathlen:0',
+            '-addext', 'keyUsage=critical,keyCertSign,cRLSign')
+    ca_key.chmod(0o600)
+    cert, key = output / 'server.crt', output / 'server.key'
+    if args.renew or not cert.exists():
+        run('x509', '-checkend', str(398 * 86400), '-noout', '-in', 'multisoft-root.crt')
+        extensions = output / 'server.ext'
+        extensions.write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:' + host + '\n', encoding='ascii')
+        run('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-sha256',
+            '-keyout', 'server.key', '-out', 'server.csr', '-subj', '/CN=' + host)
+        key.chmod(0o600)
+        run('x509', '-req', '-in', 'server.csr', '-CA', 'multisoft-root.crt',
+            '-CAkey', 'root.key', '-CAcreateserial', '-days', '397', '-sha256',
+            '-extfile', 'server.ext', '-out', 'server.crt')
+    run('verify', '-CAfile', 'multisoft-root.crt', '-verify_hostname', host, 'server.crt')
+    if not key.exists():
+        parser.error('Falta server.key; restaure la clave o use --renew')
+
+    template = (repo / 'deploy/nginx/centos9/multisoft.conf').read_text(encoding='utf-8')
+    template = template.replace('listen 80;', 'listen 443 ssl;\n    ssl_certificate /etc/pki/multisoft/server.crt;\n    ssl_certificate_key /etc/pki/multisoft/server.key;\n    ssl_protocols TLSv1.2 TLSv1.3;')
+    template = template.replace('server_name _;', 'server_name ' + host + ';')
+    redirect = 'server {\n    listen 80;\n    server_name ' + host + ';\n    return 308 https://' + host + '$request_uri;\n}\n\n'
+    (output / 'multisoft.conf').write_text(redirect + template, encoding='utf-8')
+    (output / 'https.conf').write_text('[Service]\nEnvironment="NODE_API_URL=http://127.0.0.1:3000/api/v1"\nEnvironment="APP_BASE_URL=https://' + host + '"\nEnvironment="NEXT_PUBLIC_APP_URL=https://' + host + '"\nEnvironment="REPORT_SCHEDULE_BASE_URL=https://' + host + '"\nEnvironment="AUTH_COOKIE_SECURE=true"\n', encoding='utf-8')
+    (output / 'hosts.txt').write_text(args.server_ip + ' ' + host + '\n', encoding='ascii')
+    print('Preparado en ' + str(output) + '\nURL: https://' + host + '/login\nDistribuya solamente multisoft-root.crt. Nunca distribuya las claves .key.')
+
+
+if __name__ == '__main__':
+    main()

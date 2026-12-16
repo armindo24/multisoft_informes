@@ -1,5 +1,5 @@
-import { KpiCard } from '@/components/ui/kpi-card';
 import { PageHeader } from '@/components/ui/page-header';
+import { KpiCard } from '@/components/ui/kpi-card';
 import { ReportContextCard } from '@/components/ui/report-context-card';
 import { BalanceComprobadoTable } from '@/components/finanzas/balance-comprobado-table';
 import { DiarioComprobadoPanel } from '@/components/finanzas/diario-comprobado-panel';
@@ -591,11 +591,11 @@ export default async function FinanzasPage({
     cuentaad,
     cuentaah,
   };
-  const connectionWarning = !empresa
+  const connectionWarning = empresasResponse?.warning || (!empresa
     ? 'No hay empresas disponibles para consultar informes. Revisa la asignación en Configuración → Asignación de Empresas o solicita acceso al administrador.'
     : hasSubmittedFilters && shouldLoadBalance && !effectiveBalanceResponse
       ? 'No se pudo obtener informacion financiera para este filtro. Revisa la conexion o intenta nuevamente.'
-      : '';
+      : '');
   const fallbackWarning = shouldFallbackToLegacyBalance && shouldMergeClassicBoth && mergedClassicRows.length
       ? 'Se combinaron los balances clasicos en local y extranjera para reconstruir la vista de ambas monedas.'
     : shouldFallbackToLegacyBalance && legacyBalanceResponse?.data?.length
@@ -841,31 +841,17 @@ export default async function FinanzasPage({
     : null;
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       <PageHeader
-        eyebrow={section === 'rg90' ? 'Libro fiscal' : 'Informes gerenciales'}
         title={section === 'rg90' ? 'RG90' : 'Finanzas'}
-        description={section === 'rg90' ? '' : 'Consulta balances, flujo financiero, libros contables y saldos de proveedores con filtros ejecutivos y exportacion de resultados.'}
-        compact
+        description={section === 'rg90' ? '' : 'Balances, flujo de caja, libros contables y cuentas por pagar.'}
       />
 
-      <FinanceFilters empresas={empresas} current={currentWithSection} tipoAsientos={tipoAsientos} accountOptions={cuentaOptions} auxOptions={auxiliarOptions} sucursalOptions={sucursalOptions} />
-
-      {empresa ? (
-        <>
-          <ReportContextCard
-            empresa={empresaLabel}
-            periodo={periodo}
-            rango={mesLabel}
-            moneda={monedaLabel}
-            usuario={sessionUser?.displayName || sessionUser?.username || 'Usuario'}
-          />
-        </>
-      ) : null}
+      <FinanceFilters context={empresa && hasSubmittedFilters ? <ReportContextCard embedded empresa={empresaLabel} periodo={periodo} rango={mesLabel} moneda={monedaLabel} usuario={sessionUser?.displayName || sessionUser?.username || 'Usuario'} /> : null} empresas={empresas} current={currentWithSection} tipoAsientos={tipoAsientos} accountOptions={cuentaOptions} auxOptions={auxiliarOptions} sucursalOptions={sucursalOptions} />
 
       {!hasSubmittedFilters && empresa ? (
-        <div className="rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">
-          Selecciona los filtros y presiona Aplicar para consultar datos de finanzas. Asi la entrada al modulo es mas rapida.
+        <div className="rounded-lg border border-cyan-200 bg-cyan-50 px-3 py-2 text-xs text-cyan-900">
+          Selecciona los filtros y presiona Aplicar para consultar el informe.
         </div>
       ) : null}
 
@@ -881,22 +867,22 @@ export default async function FinanzasPage({
         <div className="rounded-2xl border border-cyan-200 bg-cyan-50 px-4 py-3 text-sm text-cyan-900">{integralWarning}</div>
       ) : null}
 
-      {!isFocusedSection || section === 'resumen-financiero' ? (
+      {hasSubmittedFilters && (!isFocusedSection || section === 'resumen-financiero') ? (
         <section id="resumen-financiero" className="scroll-mt-28 grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-5">
-          <KpiCard item={{ title: 'Activo visible', value: formatKpiAmount(totalActivo), change: periodo, trend: 'up' }} />
-          <KpiCard item={{ title: 'Pasivo visible', value: formatKpiAmount(totalPasivo), change: 'Balance actual', trend: totalPasivo > 0 ? 'neutral' : 'up' }} />
-          <KpiCard item={{ title: 'Patrimonio', value: formatKpiAmount(patrimonio), change: moneda, trend: 'up' }} />
-          <KpiCard item={{ title: 'Resultado visible', value: formatKpiAmount(resultado), change: `Corte ${mesh}/${periodo}`, trend: resultado >= 0 ? 'up' : 'down' }} />
+          <KpiCard compact item={{ title: 'Activo', value: formatKpiAmount(totalActivo), change: periodo, trend: 'up' }} />
+          <KpiCard compact item={{ title: 'Pasivo', value: formatKpiAmount(totalPasivo), change: 'Balance actual', trend: totalPasivo > 0 ? 'neutral' : 'up' }} />
+          <KpiCard compact item={{ title: 'Patrimonio', value: formatKpiAmount(patrimonio), change: moneda, trend: 'up' }} />
+          <KpiCard compact item={{ title: 'Resultado', value: formatKpiAmount(resultado), change: `Corte ${mesh}/${periodo}`, trend: resultado >= 0 ? 'up' : 'down' }} />
           {hasSubmittedFilters && shouldLoadPayables ? (
             <PayablesKpiAsync empresa={empresa} periodo={periodo} comprasStart={comprasStart} comprasEnd={comprasEnd} />
           ) : (
-            <KpiCard item={{ title: 'Cuentas por pagar', value: '0', change: 'Sin consulta', trend: 'neutral' }} />
+            <KpiCard compact item={{ title: 'Cuentas por pagar', value: '0', change: 'Sin consulta', trend: 'neutral' }} />
           )}
         </section>
       ) : null}
 
-      {!isFocusedSection || section === 'flujo-fondo' || section === 'cuentas-pagar' ? (
-        <section className="grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+      {hasSubmittedFilters && (!isFocusedSection || section === 'flujo-fondo' || section === 'cuentas-pagar') ? (
+        <section className="grid gap-3">
           {!isFocusedSection || section === 'flujo-fondo' ? (
             <div id="flujo-fondo" className="scroll-mt-28">
               {hasSubmittedFilters && shouldLoadFlowcash ? (
@@ -935,7 +921,7 @@ export default async function FinanzasPage({
         </section>
       ) : null}
 
-      {!isFocusedSection || section === 'balance-general' ? (
+      {hasSubmittedFilters && (!isFocusedSection || section === 'balance-general') ? (
         <div id="balance-general" className="scroll-mt-28">
           <BalanceTable
             rows={balanceRows}

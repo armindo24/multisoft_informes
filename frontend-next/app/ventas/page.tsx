@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/page-header';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { ReceivablesTable } from '@/components/ventas/receivables-table';
 import { SalesFilters } from '@/components/ventas/sales-filters';
@@ -347,10 +348,7 @@ export default async function VentasPage({
 
   return (
     <div className="space-y-3">
-      <header className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <h1 className="text-base font-semibold text-slate-900">Ventas</h1>
-        <p className="mt-0.5 text-xs text-slate-500">Ventas, estadísticas comerciales y cuentas por cobrar.</p>
-      </header>
+      <PageHeader title="Ventas" description="Ventas, estadísticas comerciales y cuentas por cobrar." />
 
       <SalesFilters empresas={empresas} sucursales={sucursales} tiposCliente={tiposCliente} vendedores={vendedores} calificaciones={calificaciones} condicionesVenta={condicionesVenta} cobradores={cobradores} zonas={zonas} movimientosCobrar={movimientosCobrar} current={current} showStatsFields={isStatsMode} showReceivablesFields={isReceivablesMode} />
 

@@ -15,10 +15,12 @@ type BrandingApiRecord = {
 
 export function BrandSignature({
   compact = false,
+  dense = false,
   light = false,
   empresa,
 }: {
   compact?: boolean;
+  dense?: boolean;
   light?: boolean;
   empresa?: string;
 }) {
@@ -86,7 +88,9 @@ export function BrandSignature({
   const subTone = light ? 'text-slate-300' : 'text-slate-500';
   const logoBackgroundClass = getLogoBackgroundClasses(branding.logoBackground, light);
   const logoContainerClass = hasLogo
-    ? compact
+    ? dense
+      ? 'h-7 max-w-[140px] px-1.5'
+      : compact
       ? isWideLogo
         ? 'h-10 max-w-[180px] px-2.5'
         : 'h-10 max-w-[140px] px-2'
@@ -123,7 +127,7 @@ export function BrandSignature({
           />
         </div>
       ) : (
-        <div className={`${compact ? 'h-10 w-10 text-sm' : 'h-12 w-12 text-base'} flex items-center justify-center rounded-xl bg-cyan-600 font-black tracking-[0.18em] text-white shadow-sm`}>
+        <div className={`${dense ? 'h-7 w-7 text-xs' : compact ? 'h-10 w-10 text-sm' : 'h-12 w-12 text-base'} flex items-center justify-center rounded-xl bg-cyan-600 font-black tracking-[0.18em] text-white shadow-sm`}>
           {shortName}
         </div>
       )}
@@ -142,7 +146,7 @@ export function BrandSignature({
         </p>
         <p
           className={[
-            compact ? 'hidden sm:block' : 'block',
+            dense ? 'hidden' : compact ? 'hidden sm:block' : 'block',
             isSidebarMode
               ? isSidebarWideLogo
                 ? 'line-clamp-2 text-[0.78rem] leading-4'

@@ -1,3 +1,4 @@
+import { PageHeader } from '@/components/ui/page-header';
 import { DataTable } from '@/components/ui/data-table';
 import { KpiCard } from '@/components/ui/kpi-card';
 import { ReportScheduleButton } from '@/components/ui/report-schedule-button';
@@ -235,9 +236,10 @@ export default async function CarteraPage({
 
   return (
     <div className="space-y-3">
-      <header className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
-        <div><h1 className="text-base font-semibold text-slate-900">Cartera gerencial</h1><p className="mt-0.5 text-xs text-slate-500">Cuentas por cobrar y pagar, saldo neto y cobertura del período.</p></div>
-        {empresa ? (
+      <PageHeader
+        title="Cartera gerencial"
+        description="Cuentas por cobrar y pagar, saldo neto y cobertura del período."
+        actions={empresa ? (
           <ReportScheduleButton
             reportKey="cartera.unificada"
             reportTitle="Cartera gerencial"
@@ -246,7 +248,7 @@ export default async function CarteraPage({
             reportParams={scheduleParams}
           />
         ) : null}
-      </header>
+      />
 
       <section>
         <input id="cartera-filters-toggle" type="checkbox" className="peer sr-only md:hidden" />

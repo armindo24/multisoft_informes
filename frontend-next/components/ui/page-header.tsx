@@ -5,7 +5,7 @@ export function PageHeader({
   title,
   description,
   actions,
-  compact = false,
+  compact = true,
 }: {
   eyebrow?: string;
   title: string;
@@ -14,13 +14,12 @@ export function PageHeader({
   compact?: boolean;
 }) {
   return (
-    <div className={`flex flex-col rounded-2xl border border-slate-200 bg-white shadow-soft lg:flex-row lg:items-center lg:justify-between ${compact ? 'gap-2 px-4 py-2.5 sm:px-5' : 'gap-3 px-4 py-3.5 sm:px-5'}`}>
-      <div>
-        {eyebrow ? <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-teal-700">{eyebrow}</p> : null}
-        <h1 className={`${compact ? 'mt-0 text-[1.35rem] sm:text-[1.6rem]' : 'mt-0.5 text-[1.55rem] sm:text-[1.85rem]'} font-bold tracking-tight text-slate-900`}>{title}</h1>
-        <p className={`${compact ? 'mt-0.5 max-w-none whitespace-nowrap text-[13px] leading-5' : 'mt-1 max-w-3xl text-sm leading-6'} text-slate-600`}>{description}</p>
+    <header title={eyebrow} className={`flex min-w-0 flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3 sm:flex-row sm:items-center sm:justify-between ${compact ? 'py-1.5' : 'py-3'}`}>
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+        <h1 className="shrink-0 text-base font-semibold leading-5 tracking-tight text-slate-900">{title}</h1>
+        {description ? <details className="group min-w-0 text-xs text-slate-500"><summary className="cursor-pointer select-none list-none text-slate-400 hover:text-cyan-700" aria-label={`Ayuda de ${title}`}>Información <span aria-hidden="true">&#9432;</span></summary><p className="mt-1 max-w-2xl leading-5">{description}</p></details> : null}
       </div>
-      {actions ? <div className="flex flex-wrap gap-3">{actions}</div> : null}
-    </div>
+      {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
+    </header>
   );
 }

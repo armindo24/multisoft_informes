@@ -1,8 +1,9 @@
+import { getNodeApiBaseUrl } from './node-api-url';
 export type ApiEnvelope<T> = {
   data: T;
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_NODE_API_URL || 'http://localhost:3000/api/v1';
+const API_BASE = getNodeApiBaseUrl();
 
 async function safeFetch<T>(path: string, init?: RequestInit): Promise<T | null> {
   try {
@@ -17,11 +18,18 @@ async function safeFetch<T>(path: string, init?: RequestInit): Promise<T | null>
     });
 
     if (!response.ok) {
+      if (path === '/empresa/select' || path === '/empresa_sueldo/select') {
+        console.error('Company catalog HTTP error:', { path, status: response.status });
+      }
       return null;
     }
 
     return (await response.json()) as T;
-  } catch {
+  } catch (error) {
+    if (path === '/empresa/select' || path === '/empresa_sueldo/select') {
+      const failure = error as { name?: string; cause?: { code?: string } };
+      console.error('Company catalog connection error:', { path, code: failure?.cause?.code || failure?.name });
+    }
     return null;
   }
 }
@@ -70,10 +78,18 @@ export async function getEmpresas() {
 }
 
 export async function getCompanyCatalog(base: 'Integrado' | 'Sueldo' = 'Integrado') {
-  return safeFetch<ApiEnvelope<Array<Record<string, string>>>>(
-    base === 'Sueldo' ? '/empresa_sueldo/select' : '/empresa/select',
-    { cache: 'no-store' },
-  );
+  const path = base === 'Sueldo' ? '/empresa_sueldo/select' : '/empresa/select';
+  // Solo reintenta esta lectura; no repite operaciones que guardan o recalculan datos.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const result = await safeFetch<ApiEnvelope<Array<Record<string, string>>>>(path, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (Array.isArray(result?.data)) return result;
+    if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  console.error('Company catalog unavailable after retry:', base);
+  return null;
 }
 
 export async function getEmpresasByUser(userId: number | string, base = 'Integrado') {

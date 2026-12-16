@@ -7,6 +7,7 @@ import { getSessionUser } from '@/lib/auth-server';
 
 type EmpresaEnvelope = {
   data: Array<Record<string, string>>;
+  warning?: string;
 } | null;
 
 export function getEmpresaCode(item: Record<string, string>) {
@@ -56,7 +57,13 @@ export const getScopedEmpresas = cache(async (base: 'Integrado' | 'Sueldo' = 'In
   }
 
   // Permisos vigentes desde PostgreSQL; evita volver a consultar el usuario en la API legacy.
-  const assignments = await loadUserCompanyAssignments(sessionUser.id).catch(() => []);
+  let assignments: Awaited<ReturnType<typeof loadUserCompanyAssignments>>;
+  try {
+    assignments = await loadUserCompanyAssignments(sessionUser.id);
+  } catch (error) {
+    console.error('Company assignments database unavailable:', error);
+    return { data: [], warning: 'No se pudo verificar el acceso a las empresas por un problema de conexión. Intenta nuevamente en unos momentos.' };
+  }
   if (!assignments.some((item) => item.db === base && String(item.empresa || '').trim())) {
     return { data: [] };
   }
@@ -69,7 +76,7 @@ export const getScopedEmpresas = cache(async (base: 'Integrado' | 'Sueldo' = 'In
     };
   }
 
-  return { data: [] };
+  return { data: [], warning: 'No se pudo conectar con el servicio de datos para cargar las empresas. Intenta nuevamente en unos momentos. Si el problema continúa, contacta al administrador.' };
 });
 
 export async function getPrimaryScopedEmpresa(base: 'Integrado' | 'Sueldo' = 'Integrado') {

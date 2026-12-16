@@ -148,15 +148,16 @@ export function PayablesKpiAsync({
   );
 
   if (status === 'loading') {
-    return <KpiCard item={{ title: 'Cuentas por pagar', value: '...', change: 'Cargando', trend: 'neutral' }} />;
+    return <KpiCard compact item={{ title: 'Cuentas por pagar', value: '...', change: 'Cargando', trend: 'neutral' }} />;
   }
 
   if (status === 'error') {
-    return <KpiCard item={{ title: 'Cuentas por pagar', value: '0', change: 'Sin datos', trend: 'neutral' }} />;
+    return <KpiCard compact item={{ title: 'Cuentas por pagar', value: '0', change: 'Sin datos', trend: 'neutral' }} />;
   }
 
   return (
     <KpiCard
+      compact
       item={{
         title: 'Cuentas por pagar',
         value: formatKpiAmount(total),
@@ -231,26 +232,7 @@ export function PayablesTableAsync({
   }, [enabled, url]);
 
   if (status === 'idle') {
-    return (
-      <div className="card p-4">
-        <EmptyState
-          title="Cuentas por pagar"
-          description={preloadState === 'loading'
-            ? 'Preparando proveedores en segundo plano para que la apertura sea mas rapida.'
-            : 'Este bloque queda bajo demanda para acelerar el dashboard de finanzas.'}
-          tone="info"
-          action={
-          <button
-            type="button"
-            onClick={() => setEnabled(true)}
-            className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
-          >
-            {preloadState === 'ready' ? 'Ver proveedores' : preloadState === 'loading' ? 'Abrir al finalizar carga' : 'Cargar proveedores'}
-          </button>
-          }
-        />
-      </div>
-    );
+    return <div className="card flex flex-wrap items-center justify-between gap-2 px-3 py-2"><h2 className="text-sm font-semibold text-slate-900">Cuentas por pagar</h2><button type="button" onClick={() => setEnabled(true)} className="h-8 rounded-lg bg-cyan-700 px-3 text-xs font-medium text-white">{preloadState === 'ready' ? 'Ver proveedores' : 'Cargar proveedores'}</button></div>;
   }
 
   if (status === 'loading') {

@@ -598,7 +598,7 @@ export function AppShell({
 
         <div className="flex min-h-screen min-w-0 flex-col">
           <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur-xl">
-            <div className="mx-auto flex w-full max-w-[1536px] flex-col gap-3 px-4 py-3 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+            <div className="mx-auto flex w-full max-w-[1536px] flex-col gap-2 px-4 py-2 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
               <div className="flex items-center justify-between gap-3 lg:hidden">
                 <button
                   type="button"
@@ -609,14 +609,14 @@ export function AppShell({
                   <Menu className="h-4 w-4" />
                 </button>
                 <div className="min-w-0 flex-1">
-                  <BrandSignature compact empresa={effectiveEmpresa} />
+                  <BrandSignature compact dense empresa={effectiveEmpresa} />
                 </div>
                 <LogoutButton />
               </div>
 
-              <div className="flex items-center gap-3 rounded-[1.3rem] border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-500 lg:min-w-[340px]">
+              <div className="flex items-center min-w-0 gap-3 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-500 lg:min-w-[340px]">
                 <div className="hidden shrink-0 lg:block">
-                  <BrandSignature compact empresa={effectiveEmpresa} />
+                  <BrandSignature compact dense empresa={effectiveEmpresa} />
                 </div>
                 <Search className="h-4 w-4 shrink-0" />
                 <span className="truncate">Buscar cliente, articulo, comprobante o proveedor</span>
@@ -626,7 +626,7 @@ export function AppShell({
                   href="/notificaciones"
                   title={notificationTooltip}
                   aria-label={notificationTooltip}
-                  className="relative rounded-2xl border border-slate-200 bg-white p-2.5 text-slate-600 shadow-sm transition hover:border-cyan-200 hover:bg-cyan-50/40"
+                  className="relative rounded-lg border border-slate-200 bg-white p-2 text-slate-600 shadow-sm transition hover:border-cyan-200 hover:bg-cyan-50/40"
                 >
                   <Bell className="h-4 w-4" />
                   {notificationCount > 0 ? (
@@ -636,16 +636,16 @@ export function AppShell({
                   ) : null}
                   <span className="sr-only">{notificationTooltip}</span>
                 </Link>
-                <Link href="/perfil" className="block max-w-[300px] rounded-2xl border border-slate-200 bg-white px-3.5 py-2 text-sm shadow-sm transition hover:border-cyan-200 hover:bg-cyan-50/40">
+                <Link href="/perfil" title={profileSubtitle(user)} className="block max-w-[240px] rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs transition hover:border-cyan-200 hover:bg-cyan-50/40">
                   <p className="truncate font-semibold text-slate-900">{user?.displayName || user?.username || 'Usuario'}</p>
-                  <p className="truncate text-slate-500">{profileSubtitle(user)}</p>
+
                 </Link>
                 <LogoutButton />
               </div>
             </div>
           </header>
 
-          <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-8">
+          <main className="min-w-0 flex-1 px-4 py-2 sm:px-6 lg:px-8">
             <div className="mx-auto w-full max-w-[1536px]">
               {loginNotice ? (
                 <div className="mb-4 flex items-start justify-between gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 shadow-sm">

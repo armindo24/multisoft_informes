@@ -19,7 +19,7 @@ export async function POST() {
   cookieStore.set(AUTH_COOKIE, '', {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: process.env.AUTH_COOKIE_SECURE === 'true',
     path: '/',
     maxAge: 0,
   });

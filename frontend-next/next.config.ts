@@ -1,3 +1,4 @@
+import { getNodeApiBaseUrl } from './lib/node-api-url';
 import path from 'node:path';
 import type { NextConfig } from 'next';
 
@@ -15,7 +16,7 @@ const nextConfig: NextConfig = {
     return config;
   },
   async rewrites() {
-    const apiBase = process.env.NEXT_PUBLIC_NODE_API_URL || 'http://localhost:3000/api/v1';
+    const apiBase = getNodeApiBaseUrl();
     return [
       {
         source: '/proxy/:path*',

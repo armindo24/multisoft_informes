@@ -1,8 +1,9 @@
+import { getNodeApiBaseUrl } from '@/lib/node-api-url';
 import { NextResponse } from 'next/server';
 
 export const runtime = 'nodejs';
 
-const API_BASE = process.env.NEXT_PUBLIC_NODE_API_URL || 'http://localhost:3000/api/v1';
+const API_BASE = getNodeApiBaseUrl();
 
 export async function POST(request: Request) {
   try {

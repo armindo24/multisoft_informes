@@ -113,34 +113,17 @@ export function CashflowSummaryAsync({
   }, [empresa, enabled, url]);
 
   if (status === 'idle') {
-    return (
-      <div className="card p-4">
-        <EmptyState
-          title="Flujo de caja mensual"
-          description="Este bloque queda bajo demanda para acelerar el dashboard de finanzas."
-          tone="info"
-          action={
-          <button
-            type="button"
-            onClick={() => setEnabled(true)}
-            className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-cyan-700"
-          >
-            Cargar flujo
-          </button>
-          }
-        />
-      </div>
-    );
+    return <div className="card flex flex-wrap items-center justify-between gap-2 px-3 py-2"><h2 className="text-sm font-semibold text-slate-900">Flujo de caja mensual</h2><button type="button" onClick={() => setEnabled(true)} className="h-8 rounded-lg bg-cyan-700 px-3 text-xs font-medium text-white">Cargar flujo</button></div>;
   }
 
   if (status === 'loading') {
     return (
-      <div className="card p-5">
-        <h2 className="text-lg font-semibold text-slate-900">Flujo de caja mensual</h2>
+      <div className="card p-3">
+        <h2 className="text-sm font-semibold text-slate-900">Flujo de caja mensual</h2>
         <p className="mt-1 text-sm text-slate-500">Preparando resumen financiero del periodo seleccionado.</p>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="mt-2 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div key={index} className="rounded-xl border border-slate-200 p-4">
+            <div key={index} className="rounded-lg border border-slate-200 p-2">
               <div className="h-4 w-28 animate-pulse rounded bg-slate-200" />
               <div className="mt-3 h-8 w-24 animate-pulse rounded bg-slate-200" />
               <div className="mt-2 h-3 w-32 animate-pulse rounded bg-slate-200" />

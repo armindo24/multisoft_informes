@@ -1,10 +1,11 @@
+import { getNodeApiBaseUrl } from '@/lib/node-api-url';
 import { NextResponse } from 'next/server';
 
 import { getSessionUser } from '@/lib/auth-server';
 
 export const runtime = 'nodejs';
 
-const NODE_API_BASE = process.env.NEXT_PUBLIC_NODE_API_URL || 'http://localhost:3000/api/v1';
+const NODE_API_BASE = getNodeApiBaseUrl();
 
 export async function GET(request: Request) {
   try {

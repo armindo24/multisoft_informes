@@ -15,7 +15,7 @@ export function KpiCard({ item, compact = false }: { item: KPI; compact?: boolea
   const numericValue = isNumericValue(item.value);
 
   return (
-    <div className={compact ? 'card px-3 py-2.5' : 'card p-3.5 sm:p-4'}>
+    <div className={compact ? 'card min-h-[60px] px-3 py-2' : 'card p-3.5 sm:p-4'}>
       <div className={compact ? 'flex flex-wrap items-center justify-between gap-1' : 'flex items-start justify-between gap-2.5'}>
         <div className="flex min-w-0 items-center gap-1.5">
           <p className="min-w-0 text-[13px] leading-5 text-slate-500">{item.title}</p>
@@ -33,7 +33,7 @@ export function KpiCard({ item, compact = false }: { item: KPI; compact?: boolea
         </span>
       </div>
       <p
-        className={`mt-2 min-w-0 break-words font-bold leading-[1.08] text-slate-900 ${
+        className={`${compact ? 'mt-1' : 'mt-2'} min-w-0 break-words font-bold leading-[1.08] text-slate-900 ${
           numericValue
             ? 'text-[clamp(1rem,1.05vw,1.34rem)]'
             : 'text-[clamp(1.05rem,1.35vw,1.65rem)]'

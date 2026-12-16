@@ -7,7 +7,6 @@ import type { ExportBrandingOverride, ExportMetaItem } from '@/components/ui/exp
 import { ReportNoticeButton } from '@/components/ui/report-notice-button';
 import { ReportScheduleButton } from '@/components/ui/report-schedule-button';
 import { ReportTaskButton } from '@/components/ui/report-task-button';
-import { EmptyState } from '@/components/ui/empty-state';
 import { BalanceRow } from '@/types/finanzas';
 
 function num(value: unknown) {
@@ -74,7 +73,7 @@ export function BalanceTable({
   resultME = 0,
   moneda = 'local',
   title = 'Balance general',
-  description = 'Vista completa con jerarquia de cuentas y saldos, mas cercana al informe historico.',
+  description = 'Cuentas y saldos organizados por nivel contable.',
   pucExport,
   showPucMapping = false,
   exportMeta,
@@ -253,13 +252,13 @@ export function BalanceTable({
   return (
     <div className="space-y-3">
       <section className="card overflow-hidden">
-        <div className="border-b border-slate-200 px-5 py-4">
-          <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        <div className="border-b border-slate-200 px-4 py-2.5">
+          <div className="flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-              <p className="mt-1 text-sm text-slate-500">{description}</p>
+              <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+              <p className="mt-0.5 text-xs text-slate-500">{description}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <ReportNoticeButton reportTitle={title} detailHint={description} />
               <ReportTaskButton reportTitle={title} taskModule="Finanzas" detailHint={description} />
               {scheduleConfig ? (
@@ -287,9 +286,7 @@ export function BalanceTable({
         </div>
 
         {normalizedRows.length === 0 ? (
-          <div className="px-4 py-5">
-            <EmptyState title="Sin datos de balance" description="No hay datos disponibles para este balance." />
-          </div>
+          <p role="status" className="px-4 py-3 text-sm text-slate-500">No se encontraron cuentas para los filtros seleccionados.</p>
         ) : (
           <div className="max-h-[70vh] overflow-auto print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label={`Detalle de ${title}`}>
             <table className="min-w-full border-collapse text-sm">
@@ -352,13 +349,13 @@ export function BalanceTable({
         )}
       </section>
 
-      <div className="space-y-2">
-        <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-5 py-3 text-center text-sm font-semibold text-cyan-950">
+      {normalizedRows.length > 0 ? <div className="space-y-1.5">
+        <div className="rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2 text-center text-xs font-semibold text-cyan-950">
           RESULTADO DEL EJERCICIO (+) Utilidad (-) Perdida : {formatCurrency(absoluteResult)} GS.
         </div>
 
         {isBoth ? (
-          <div className="rounded-xl border border-sky-200 bg-sky-50 px-5 py-3 text-center text-sm font-semibold text-sky-950">
+          <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-center text-xs font-semibold text-sky-950">
             RESULTADO DEL EJERCICIO (+) Utilidad (-) Perdida : {formatCurrency(absoluteResultME, 2)} U$S.
           </div>
         ) : null}
@@ -367,7 +364,7 @@ export function BalanceTable({
           Local: {resultLabelLocal}
           {isBoth ? ` | Extranjera: ${resultLabelME}` : ''}
         </div>
-      </div>
+      </div> : null}
     </div>
   );
 }

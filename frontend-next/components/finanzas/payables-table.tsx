@@ -26,6 +26,7 @@ export function PayablesTable({ rows }: { rows: CuentaPagarRow[] }) {
 
   return (
     <DataTable
+      compact
       title="Cuentas por pagar"
       subtitle="Saldos abiertos de proveedores dentro del período consultado."
       exportName="cuentas-por-pagar"

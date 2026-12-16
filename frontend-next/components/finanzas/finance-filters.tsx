@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { Route } from 'next';
-import { useEffect, useMemo, useState, useTransition } from 'react';
+import { type ReactNode, useEffect, useMemo, useState, useTransition } from 'react';
 import { Info } from 'lucide-react';
 import { getEmpresaMeta } from '@/lib/api';
 import { AccountPlanOption, AuxiliarOption, SelectOption } from '@/types/finanzas';
@@ -44,6 +44,7 @@ function endOfMonthDate(periodo: string, mes: string) {
 
 export function FinanceFilters({
   empresas,
+  context,
   current,
   tipoAsientos = [],
   accountOptions = [],
@@ -51,6 +52,7 @@ export function FinanceFilters({
   sucursalOptions = [],
 }: {
   empresas: SelectOption[];
+  context?: ReactNode;
   current: Record<string, string>;
   tipoAsientos?: SelectOption[];
   accountOptions?: AccountPlanOption[];
@@ -247,7 +249,7 @@ export function FinanceFilters({
           filtersOpen ? 'grid' : 'hidden',
           showRg90Advanced
             ? 'card gap-2.5 p-3 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[minmax(220px,1.2fr)_8.5rem_minmax(160px,0.8fr)_minmax(220px,1fr)_minmax(190px,0.9fr)_auto]'
-            : 'card gap-2.5 p-3 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-6',
+            : 'card items-end gap-2 p-3 md:grid md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-[minmax(190px,1.6fr)_90px_minmax(110px,1fr)_minmax(110px,1fr)_minmax(100px,1fr)_auto]',
         ].join(' ')}
         onSubmit={(event) => {
           event.preventDefault();
@@ -269,12 +271,12 @@ export function FinanceFilters({
       >
         {current.section ? <input type="hidden" name="section" value={current.section} /> : null}
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Empresa</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Empresa</label>
           <select
             name="empresa"
             value={selectedEmpresa}
             onChange={(event) => setSelectedEmpresa(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
           >
             {empresas.map((option) => (
               <option key={option.value} value={option.value}>
@@ -284,27 +286,27 @@ export function FinanceFilters({
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Periodo</label>
+          <label className="mb-1 block text-xs font-medium text-slate-700">Periodo</label>
           <input
             name="periodo"
             value={selectedPeriodo}
             onChange={(event) => setSelectedPeriodo(event.target.value)}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+            className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
           />
         </div>
         {showMonthRange ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Desde</label>
-              <select name="mesd" value={selectedMesd} onChange={(event) => setSelectedMesd(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <label className="mb-1 block text-xs font-medium text-slate-700">Desde</label>
+              <select name="mesd" value={selectedMesd} onChange={(event) => setSelectedMesd(event.target.value)} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
                 {monthOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Hasta</label>
-              <select name="mesh" value={selectedMesh} onChange={(event) => setSelectedMesh(event.target.value)} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <label className="mb-1 block text-xs font-medium text-slate-700">Hasta</label>
+              <select name="mesh" value={selectedMesh} onChange={(event) => setSelectedMesh(event.target.value)} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
                 {monthOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
@@ -314,8 +316,8 @@ export function FinanceFilters({
         ) : showSingleMonth ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Mes</label>
-              <select name="mesd" defaultValue={current.mesd} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <label className="mb-1 block text-xs font-medium text-slate-700">Mes</label>
+              <select name="mesd" defaultValue={current.mesd} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
                 {monthOptions.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
@@ -324,11 +326,11 @@ export function FinanceFilters({
             </div>
             {!showRg90Advanced ? (
               <div>
-                <label className="mb-1 block text-sm font-medium text-slate-700">Nivel</label>
+                <label className="mb-1 block text-xs font-medium text-slate-700">Nivel</label>
                 <input
                   name="nivel"
                   defaultValue={current.nivel || '0'}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                  className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                 />
               </div>
             ) : (
@@ -339,8 +341,8 @@ export function FinanceFilters({
         {showRg90Advanced ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Tipo Informacion</label>
-              <select name="tipoInformacion" defaultValue={current.tipoInformacion || 'VENTA'} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <label className="mb-1 block text-xs font-medium text-slate-700">Tipo Informacion</label>
+              <select name="tipoInformacion" defaultValue={current.tipoInformacion || 'VENTA'} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
                 <option value="VENTA">1: LIBRO DE VENTAS</option>
                 <option value="COMPRA">2: LIBRO DE COMPRAS</option>
               </select>
@@ -358,7 +360,7 @@ export function FinanceFilters({
               <select
                 name="descargarRegistrosExportados"
                 defaultValue={current.descargarRegistrosExportados || 'NO'}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               >
                 <option value="NO">No</option>
                 <option value="SI">Si</option>
@@ -367,8 +369,8 @@ export function FinanceFilters({
           </>
         ) : !showDiarioAdvanced ? (
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Moneda</label>
-            <select name="moneda" defaultValue={current.moneda} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+            <label className="mb-1 block text-xs font-medium text-slate-700">Moneda</label>
+            <select name="moneda" defaultValue={current.moneda} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
               <option value="local">Local</option>
               <option value="extranjera">Extranjera</option>
               {!showComprobadoAdvanced ? <option value="ambas">Ambas</option> : null}
@@ -376,8 +378,8 @@ export function FinanceFilters({
           </div>
         ) : (
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Moneda</label>
-            <select name="moneda" defaultValue={current.moneda || 'ambas'} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+            <label className="mb-1 block text-xs font-medium text-slate-700">Moneda</label>
+            <select name="moneda" defaultValue={current.moneda || 'ambas'} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
               <option value="local">Local</option>
               <option value="extranjera">Extranjera</option>
               <option value="ambas">Ambas</option>
@@ -387,11 +389,11 @@ export function FinanceFilters({
         <div className="flex items-end gap-2">
           <button
             disabled={isSubmitting || isPending}
-            className="flex-1 rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:cursor-wait disabled:opacity-80 xl:min-w-36"
+            className="h-8 flex-1 rounded-lg bg-slate-900 px-3 text-xs font-medium text-white disabled:cursor-wait disabled:opacity-80 xl:min-w-24"
           >
             {isSubmitting || isPending ? 'Aplicando...' : 'Aplicar'}
           </button>
-          <Link href={'/finanzas' as Route} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700">
+          <Link href={'/finanzas' as Route} className="inline-flex h-8 items-center rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-700">
             Limpiar
           </Link>
         </div>
@@ -399,48 +401,48 @@ export function FinanceFilters({
         {showAccountRange ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Cuenta desde</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Cuenta desde</label>
               <input
                 name="cuentad"
                 defaultValue={current.cuentad || '1'}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Cuenta hasta</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Cuenta hasta</label>
               <input
                 name="cuentah"
                 defaultValue={current.cuentah || '9'}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Nivel</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Nivel</label>
               <input
                 name="nivel"
                 defaultValue={current.nivel || (showPucAdvanced ? '0' : '9')}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             {showBalanceAdvanced ? (
               <>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Auxiliar</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Auxiliar</label>
                   <select
                     name="aux"
                     defaultValue={current.aux || 'NO'}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                   >
                     <option value="NO">No</option>
                     <option value="SI">Si</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Solo saldo</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Solo saldo</label>
                   <select
                     name="saldo"
                     defaultValue={current.saldo || 'NO'}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                   >
                     <option value="NO">No</option>
                     <option value="SI">Si</option>
@@ -455,7 +457,7 @@ export function FinanceFilters({
             {showPucAdvanced ? (
               <>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Practicado al</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Practicado al</label>
                   <input
                     type="date"
                     name="practicado_al"
@@ -464,27 +466,27 @@ export function FinanceFilters({
                       setManualPracticadoAl(true);
                       setPracticadoAlValue(event.target.value);
                     }}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Recalcular saldos</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Recalcular saldos</label>
                   <select
                     name="recalcular_saldos"
                     defaultValue={current.recalcular_saldos || 'N'}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                   >
                     <option value="N">No</option>
                     <option value="S">Si</option>
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Codigo entidad</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Codigo entidad</label>
                   <input
                     name="codigo_entidad"
                     value={codigoEntidadValue}
                     onChange={(event) => setCodigoEntidadValue(event.target.value)}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                    className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
                   />
                 </div>
                 <label className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
@@ -516,7 +518,7 @@ export function FinanceFilters({
         {showDiarioAdvanced ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Tipo asiento</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Tipo asiento</label>
               <input type="hidden" name="tipoAsiento" value={selectedTipoAsiento} />
               <button
                 type="button"
@@ -528,26 +530,26 @@ export function FinanceFilters({
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Fecha desde</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Fecha desde</label>
               <input
                 type="date"
                 name="fechad"
                 defaultValue={current.fechad || ''}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Fecha hasta</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Fecha hasta</label>
               <input
                 type="date"
                 name="fechah"
                 defaultValue={current.fechah || ''}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Asientos autorizados</label>
-              <select name="autorizado" defaultValue={current.autorizado || 'TO'} className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm">
+              <label className="mb-1 block text-xs font-medium text-slate-700">Asientos autorizados</label>
+              <select name="autorizado" defaultValue={current.autorizado || 'TO'} className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]">
                 <option value="TO">Todos</option>
                 <option value="SI">No</option>
                 <option value="NO">Si</option>
@@ -562,7 +564,7 @@ export function FinanceFilters({
         {showMayorCuentaAdvanced || showMayorCuentaAuxAdvanced ? (
           <>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Cuenta desde</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Cuenta desde</label>
               <input type="hidden" name="cuentad" value={selectedFrom} />
               <button
                 type="button"
@@ -574,7 +576,7 @@ export function FinanceFilters({
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Cuenta hasta</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Cuenta hasta</label>
               <input type="hidden" name="cuentah" value={selectedTo} />
               <button
                 type="button"
@@ -588,7 +590,7 @@ export function FinanceFilters({
             {showMayorCuentaAuxAdvanced ? (
               <>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Auxiliar desde</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Auxiliar desde</label>
                   <input type="hidden" name="cuentaad" value={selectedAuxFrom} />
                   <button
                     type="button"
@@ -600,7 +602,7 @@ export function FinanceFilters({
                   </button>
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-medium text-slate-700">Auxiliar hasta</label>
+                  <label className="mb-1 block text-xs font-medium text-slate-700">Auxiliar hasta</label>
                   <input type="hidden" name="cuentaah" value={selectedAuxTo} />
                   <button
                     type="button"
@@ -614,7 +616,7 @@ export function FinanceFilters({
               </>
             ) : null}
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Tipo asiento</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Tipo asiento</label>
               <input type="hidden" name="tipoAsiento" value={selectedTipoAsiento} />
               <button
                 type="button"
@@ -626,21 +628,21 @@ export function FinanceFilters({
               </button>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Fecha desde</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Fecha desde</label>
               <input
                 type="date"
                 name="fechad"
                 defaultValue={current.fechad || ''}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <div>
-              <label className="mb-1 block text-sm font-medium text-slate-700">Fecha hasta</label>
+              <label className="mb-1 block text-xs font-medium text-slate-700">Fecha hasta</label>
               <input
                 type="date"
                 name="fechah"
                 defaultValue={current.fechah || ''}
-                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
+                className="h-8 min-w-0 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-[13px]"
               />
             </div>
             <label className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
@@ -654,6 +656,7 @@ export function FinanceFilters({
             </div>
           </>
         ) : null}
+        {context ? <div className="col-span-full border-t border-slate-100">{context}</div> : null}
       </form>
 
       {isSubmitting || isPending ? (

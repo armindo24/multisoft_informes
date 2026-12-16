@@ -86,3 +86,22 @@ DEMO_LOGIN_PASSWORD=admin123
 - Tablas avanzadas reutilizables con búsqueda, ordenamiento y paginación
 - Exportación directa a CSV y JSON en Ventas, Stock, Finanzas y Compras
 - Base lista para seguir con exportación PDF y autenticación real contra backend
+
+### URL interna de la API en Linux
+
+Cuando Next.js y la API corren en el mismo servidor, configurar en el servicio
+`multisoft-next` y durante la compilacion:
+
+```env
+NODE_API_URL=http://127.0.0.1:3000/api/v1
+NEXT_PUBLIC_NODE_API_URL=http://127.0.0.1:3000/api/v1
+```
+
+`NODE_API_URL` tiene prioridad para las consultas del servidor y se lee al arrancar.
+Las variables `NEXT_PUBLIC_*` y las reglas de `/proxy/` pueden quedar fijadas en
+el build: recompilar despues de cambiar la URL. No usar la IP publica ni el puerto
+80 de Nginx para conectar Next.js con la API local. Los navegadores consultan
+`/proxy/`, que debe reenviar a `/api/v1/` del puerto 3000.
+
+El bloqueo de TRACE en la plantilla Nginx solo cubre las solicitudes que pasan por
+ese Nginx; no cubre acceso directo al puerto 3001.

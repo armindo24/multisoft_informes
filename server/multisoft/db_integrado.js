@@ -16,6 +16,7 @@ var activeConn = null;
 var activeEngine = 'sqlanywhere';
 var isReconnecting = false;
 var reconnectQueue = [];
+var lastReconnectFailure = 0;
 
 function formatSqlValue(value) {
     if (value === null || value === undefined) return 'NULL';
@@ -70,15 +71,18 @@ function normalizePgConfig(cfg) {
         port: hp.port || 5432,
         database: cfg.DatabaseName || cfg.database || '',
         user: cfg.UserID || cfg.username || '',
-        password: cfg.Password || cfg.password || ''
+        password: cfg.Password || cfg.password || '',
+        keepAlive: true,
+        connectionTimeoutMillis: 5000
     };
 }
 
 function isSqlAnywhereTerminated(err) {
     if (!err) return false;
-    var code = err.code || err.Code;
+    var code = String(err.code || err.Code || '');
     var msg = String(err.message || err.Msg || err.sqlMessage || err).toLowerCase();
-    return code === -308 ||
+    return code === '-308' || code === '-101' || code === '-100' ||
+        msg.indexOf('database server not found') >= 0 ||
         msg.indexOf('connection was terminated') >= 0 ||
         msg.indexOf('connection terminated') >= 0 ||
         msg.indexOf('not connected') >= 0;
@@ -86,9 +90,9 @@ function isSqlAnywhereTerminated(err) {
 
 function isPostgresTerminated(err) {
     if (!err) return false;
-    var code = err.code || err.Code;
+    var code = String(err.code || err.Code || '');
     var msg = String(err.message || err.Msg || err.sqlMessage || err).toLowerCase();
-    return code === '57P01' || code === '57P02' || code === 'ECONNRESET' || code === 'EPIPE' ||
+    return /^08/.test(code) || code === '57P01' || code === '57P02' || code === '57P03' || code === 'ECONNRESET' || code === 'ECONNREFUSED' || code === 'ETIMEDOUT' || code === 'EPIPE' ||
         msg.indexOf('connection terminated unexpectedly') >= 0 ||
         msg.indexOf('client has encountered a connection error') >= 0 ||
         msg.indexOf('connection error') >= 0;
@@ -161,6 +165,13 @@ function createPostgresAdapter(cfg, cb) {
     }
     var Client = pg.Client;
     var raw = new Client(normalizePgConfig(cfg));
+    raw.on('error', function (err) {
+        console.error('[Integrado] PostgreSQL connection lost:', err.code || err.message);
+        if (activeConn && activeConn.raw === raw) {
+            client._disabled = true;
+            client._disabled_reason = err.message || 'Conexion PostgreSQL interrumpida';
+        }
+    });
     raw.connect(function (err) {
         if (err) return cb(err);
         cb(null, {
@@ -178,6 +189,7 @@ function createPostgresAdapter(cfg, cb) {
                 try { raw.end(function () { if (done) done(null); }); }
                 catch (e) { if (done) done(e); }
             },
+            raw: raw,
             engine: 'postgres'
         });
     });
@@ -214,35 +226,45 @@ function reconnectSafely(cb) {
         reconnectQueue.push(cb);
         return;
     }
+    if (Date.now() - lastReconnectFailure < 5000) {
+        return cb(new Error(client._disabled_reason || 'Reconexion pendiente; intente nuevamente en unos segundos'));
+    }
     isReconnecting = true;
     reconnectQueue.push(cb);
     connectWithCurrentConfig(function (err) {
         isReconnecting = false;
+        lastReconnectFailure = err ? Date.now() : 0;
         runReconnectQueue(err || null);
     });
 }
 
 function runWithRetry(method, sql, cb) {
     cb = (typeof cb === 'function') ? cb : function () {};
-    if (client._disabled || !activeConn) {
-        var reason = client._disabled_reason || 'Base no disponible';
-        if (String(reason).toLowerCase().indexOf("version de 'pg'") >= 0) {
-            // Evita romper endpoints cuando el driver no soporta SCRAM.
-            return cb(null, []);
-        }
-        return cb(new Error(reason));
-    }
+    if (!dbConfig || dbDisabled) return cb(new Error(client._disabled_reason || 'Integrado deshabilitado'));
     var retried = false;
+    var readOnly = /^\s*SELECT\b/i.test(String(sql));
+    function recover(originalError) {
+        if (retried) return cb(originalError || new Error(client._disabled_reason || 'Base no disponible'));
+        retried = true;
+        reconnectSafely(function (err) {
+            if (err) return cb(err);
+            // Una escritura fallida puede haber llegado al servidor: no se repite.
+            if (originalError && !readOnly) return cb(originalError);
+            execute();
+        });
+    }
     function execute() {
-        var fn = (method === 'exec' ? activeConn.exec : activeConn.query) || activeConn.query;
+        if (isReconnecting || client._disabled || !activeConn) return recover();
+        var connection = activeConn;
+        var fn = (method === 'exec' ? connection.exec : connection.query) || connection.query;
         fn(sql, function (err, rows) {
-            var shouldReconnect = activeEngine === 'postgres' ? isPostgresTerminated(err) : isSqlAnywhereTerminated(err);
-            if (err && shouldReconnect && !retried) {
-                retried = true;
-                return reconnectSafely(function (reErr) {
-                    if (reErr) return cb(err);
-                    execute();
-                });
+            var terminated = activeEngine === 'postgres' ? isPostgresTerminated(err) : isSqlAnywhereTerminated(err);
+            if (err && terminated && !retried) {
+                if (connection !== activeConn && !client._disabled) {
+                    retried = true;
+                    return readOnly ? execute() : cb(err);
+                }
+                return recover(err);
             }
             cb(err, rows);
         });
@@ -269,11 +291,13 @@ var client = {
         runWithRetry('exec', bindSqlParams(sql, params), cb || function () {});
     },
     reconnect: function (cb) {
+        lastReconnectFailure = 0;
         reconnectSafely(function (err) {
             if (cb) cb(err || null);
         });
     },
     applyConfig: function (newConfig, cb) {
+        lastReconnectFailure = 0;
         dbConfig = newConfig;
         dbDisabled = !!(dbConfig && dbConfig.disabled);
     if (!dbConfig || dbDisabled) {
