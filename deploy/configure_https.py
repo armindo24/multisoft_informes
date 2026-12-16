@@ -31,19 +31,25 @@ def main():
     if ca_key.exists() != ca_cert.exists():
         parser.error('CA incompleta: restaure la copia de seguridad antes de continuar')
     if not ca_key.exists():
+        # No heredar extensiones de /etc/pki/tls/openssl.cnf del cliente.
+        (output / 'root.cnf').write_text(
+            '[req]\ndistinguished_name=dn\nx509_extensions=ca\nprompt=no\n'
+            '[dn]\nO=Multisoft\nCN=Multisoft CA ' + host + '\n'
+            '[ca]\nbasicConstraints=critical,CA:TRUE,pathlen:0\n'
+            'keyUsage=critical,keyCertSign,cRLSign\nsubjectKeyIdentifier=hash\n',
+            encoding='ascii')
         run('req', '-x509', '-newkey', 'rsa:3072', '-nodes', '-sha256', '-days', '3650',
             '-keyout', 'root.key', '-out', 'multisoft-root.crt',
-            '-subj', '/O=Multisoft/CN=Multisoft CA ' + host,
-            '-addext', 'basicConstraints=critical,CA:TRUE,pathlen:0',
-            '-addext', 'keyUsage=critical,keyCertSign,cRLSign')
+            '-config', 'root.cnf')
     ca_key.chmod(0o600)
     cert, key = output / 'server.crt', output / 'server.key'
     if args.renew or not cert.exists():
         run('x509', '-checkend', str(398 * 86400), '-noout', '-in', 'multisoft-root.crt')
         extensions = output / 'server.ext'
-        extensions.write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:' + host + '\n', encoding='ascii')
+        extensions.write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\nsubjectAltName=DNS:' + host + '\n', encoding='ascii')
+        (output / 'request.cnf').write_text('[req]\ndistinguished_name=dn\nprompt=no\n[dn]\nCN=' + host + '\n', encoding='ascii')
         run('req', '-new', '-newkey', 'rsa:2048', '-nodes', '-sha256',
-            '-keyout', 'server.key', '-out', 'server.csr', '-subj', '/CN=' + host)
+            '-keyout', 'server.key', '-out', 'server.csr', '-config', 'request.cnf')
         key.chmod(0o600)
         run('x509', '-req', '-in', 'server.csr', '-CA', 'multisoft-root.crt',
             '-CAkey', 'root.key', '-CAcreateserial', '-days', '397', '-sha256',
