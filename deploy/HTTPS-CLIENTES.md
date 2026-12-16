@@ -1,5 +1,7 @@
 # Acceso interno: https://informes.multisoft
 
+Para un dominio registrado y sin instalar confianza en los equipos, usar [HTTPS-DOMINIO-PUBLICO.md](HTTPS-DOMINIO-PUBLICO.md). Esta guia corresponde solamente a la alternativa con CA privada.
+
 Cada red de cliente resuelve el mismo nombre a su propio servidor. No es un dominio publico ni permite acceso desde Internet por si solo. Se utiliza una CA privada independiente por instalacion; los equipos deben confiar en su certificado raiz.
 
 ## Preparar en el servidor Linux
