@@ -100,3 +100,4 @@ target/
 /deploy/windows/*.key
 /deploy/windows/*.pfx
 /deploy/windows/*.p12
+!deploy/windows/gui/app.manifest
