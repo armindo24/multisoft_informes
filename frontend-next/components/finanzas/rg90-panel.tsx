@@ -1,5 +1,7 @@
 'use client';
 
+import styles from './rg90-panel.module.css';
+
 import { useState } from 'react';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 
@@ -473,9 +475,14 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
             </div>
           </div>
 
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label={isVentas ? 'Libro RG90 de ventas' : 'Libro RG90 de compras'} tabIndex={0}>
             {isVentas ? (
-              <table className="min-w-[1600px] text-sm">
+              <table className={styles.table}>
+                <colgroup>
+                  {[2.5, 8.5, 6.5, 15, 7, 7, 8, 7, 8, 7, 9, 5.5, 2, 2, 5].map((width, index) => (
+                    <col key={index} style={{ width: `${width}%` }} />
+                  ))}
+                </colgroup>
                 <thead className="bg-slate-50 text-slate-700">
                   <tr>
                     <th className="px-3 py-3 text-left font-semibold">Dia</th>
@@ -518,7 +525,7 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
                 </tbody>
                 <tfoot className="border-t-2 border-slate-300 bg-slate-50 text-slate-900">
                   <tr className="font-semibold">
-                    <td className="px-3 py-3" colSpan={6}>Ventas</td>
+                    <td className="px-3 py-3" colSpan={5}>Ventas</td>
                     <td className="px-3 py-3 text-right">{formatAmount(ventasSummary.grav5)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(ventasSummary.grav10)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(ventasSummary.iva5)}</td>
@@ -528,7 +535,7 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
                     <td className="px-3 py-3" colSpan={4}></td>
                   </tr>
                   <tr className="font-semibold text-rose-800">
-                    <td className="px-3 py-3" colSpan={6}>Notas de Credito</td>
+                    <td className="px-3 py-3" colSpan={5}>Notas de Credito</td>
                     <td className="px-3 py-3 text-right">{formatAmount(notaCreditoSummary.grav5)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(notaCreditoSummary.grav10)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(notaCreditoSummary.iva5)}</td>
@@ -538,7 +545,7 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
                     <td className="px-3 py-3" colSpan={4}></td>
                   </tr>
                   <tr className="font-bold">
-                    <td className="px-3 py-3" colSpan={6}>Neto</td>
+                    <td className="px-3 py-3" colSpan={5}>Neto</td>
                     <td className="px-3 py-3 text-right">{formatAmount(netoSummary.grav5)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(netoSummary.grav10)}</td>
                     <td className="px-3 py-3 text-right">{formatAmount(netoSummary.iva5)}</td>
@@ -550,7 +557,12 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
                 </tfoot>
               </table>
             ) : (
-              <table className="min-w-[1550px] text-sm">
+              <table className={styles.table}>
+                <colgroup>
+                  {[6, 8, 6, 12, 7, 7, 6, 7, 6, 7, 6, 8, 6, 6, 2].map((width, index) => (
+                    <col key={index} style={{ width: `${width}%` }} />
+                  ))}
+                </colgroup>
                 <thead className="bg-slate-50 text-slate-700">
                   <tr>
                     <th className="px-3 py-3 text-left font-semibold">Fecha</th>

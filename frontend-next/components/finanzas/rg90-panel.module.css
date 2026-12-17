@@ -1,0 +1,50 @@
+.table {
+  width: 100%;
+  min-width: 1240px;
+  table-layout: fixed;
+  font-size: 11px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 8px 6px;
+}
+
+.table th {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.table td {
+  white-space: nowrap;
+}
+
+.table tbody td:nth-child(4) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table tfoot td:first-child {
+  white-space: normal;
+}
+
+@media (min-width: 1600px) {
+  .table {
+    font-size: 12px;
+  }
+}
+
+@media print {
+  .table {
+    min-width: 0;
+    font-size: 8px;
+  }
+
+  .table th,
+  .table td {
+    padding: 4px 2px;
+  }
+}
