@@ -58,6 +58,14 @@ En un dominio Windows se puede distribuir la raiz mediante GPO a Entidades de ce
 
 ## Renovacion y comprobaciones
 
+### Actualizar instalaciones existentes: logo y puerto privado
+
+`npm run start` ahora escucha solamente en `127.0.0.1:3001`. No se puede abrir desde otras maquinas por IP:3001; Nginx sigue accediendo por loopback. No requiere reconstruir Next para este cambio del comando de inicio. Si el servicio usa un comando distinto de `npm run start`, agregar igualmente `--hostname 127.0.0.1` al comando real de Next.
+
+La plantilla Nginx busca logos en `/opt/multisoft/assets` y usa Next como respaldo para archivos anteriores de `frontend-next/public/assets`. Actualizar Git no modifica automaticamente el archivo activo de Nginx: volver a ejecutar el generador, respaldar la configuracion activa e instalar la nueva, verificar con `nginx -t` y recargar. No es necesario renovar ni volver a instalar la raiz en Windows por este cambio.
+
+Validar en Linux `ss -ltnp | grep ':3001'`: debe escuchar en `127.0.0.1`, no en `0.0.0.0` ni `[::]`. Desde Windows, `Test-NetConnection 192.168.1.74 -Port 3001` debe fallar y HTTPS debe seguir funcionando.
+
 El certificado de servidor vence a los 397 dias. Programar su renovacion antes de un ano y conservar la misma CA para no reinstalar confianza:
 
 ```bash

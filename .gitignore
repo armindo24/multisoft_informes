@@ -94,3 +94,9 @@ target/
 # Artefactos locales de validacion visual
 /.playwright-cli/
 /output/
+
+# Certificados especificos de cada instalacion Windows
+/deploy/windows/*.crt
+/deploy/windows/*.key
+/deploy/windows/*.pfx
+/deploy/windows/*.p12
