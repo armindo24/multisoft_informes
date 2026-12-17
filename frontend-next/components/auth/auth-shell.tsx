@@ -1,12 +1,12 @@
 import { ReactNode } from 'react';
 import { BarChart3, Boxes, ShoppingCart, Wallet } from 'lucide-react';
-import { LoginBrand } from '@/components/auth/login-brand';
+import { SoftwareOwnerMark } from '@/components/ui/software-owner-mark';
 
 export function AuthShell({
   children,
   title = 'Informes Gerenciales',
   subtitle,
-  description,
+  description = 'Consulta y analiza las finanzas, ventas, compras y stock de tu empresa.',
 }: {
   children: ReactNode;
   title?: ReactNode;
@@ -19,9 +19,10 @@ export function AuthShell({
 
       <main className="relative mx-auto grid w-full max-w-[1040px] flex-1 content-center items-center gap-7 px-5 py-8 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:py-10">
         <section className="min-w-0 text-white">
-          <LoginBrand />
+          <SoftwareOwnerMark light />
 
-          <h1 className="mt-7 hidden text-3xl font-semibold leading-tight tracking-tight text-white sm:block lg:text-4xl">
+          <p className="mt-7 hidden text-xs font-medium uppercase tracking-[0.2em] text-slate-400 sm:block">Inteligencia para tu gestión</p>
+          <h1 className="mt-3 hidden text-3xl font-semibold leading-tight tracking-tight text-white sm:block lg:whitespace-nowrap lg:text-4xl">
             {title}
           </h1>
 
