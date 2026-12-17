@@ -1,0 +1,94 @@
+.viewport {
+  max-height: min(65vh, 640px);
+  overflow: auto;
+  isolation: isolate;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.table {
+  width: 100%;
+  min-width: 880px;
+  table-layout: fixed;
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.bothCurrencies {
+  min-width: 1320px;
+}
+
+.table th,
+.table td {
+  padding: 8px 6px;
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #f8fafc;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: inset 0 -1px #e2e8f0;
+}
+
+.table td {
+  white-space: nowrap;
+  vertical-align: top;
+}
+
+.table tbody td:nth-child(8) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table tbody td:nth-child(3),
+.table tbody td:nth-child(5),
+.table tbody td:nth-child(7) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table tr > :last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: white;
+  box-shadow: -1px 0 #e2e8f0;
+}
+
+.table tr > :first-child:not([colspan]) {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: white;
+}
+
+.table thead tr > :first-child,
+.table thead tr > :last-child {
+  top: 0;
+  z-index: 4;
+  background: #f8fafc;
+}
+
+.table tbody tr:first-child td,
+.table tfoot td {
+  background: #f8fafc;
+}
+
+@media (max-width: 1440px) {
+  .table {
+    font-size: 11px;
+  }
+}
+
+@media print {
+  .viewport { max-height: none; overflow: visible; }
+  .table { min-width: 0; font-size: 8px; }
+  .table th, .table td, .table tr > :first-child, .table tr > :last-child {
+    position: static;
+    padding: 4px 2px;
+  }
+}
