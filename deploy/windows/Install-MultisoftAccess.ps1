@@ -7,7 +7,8 @@ param(
     [ValidatePattern('^(?=.{1,253}$)[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$')]
     [string]$HostName = 'informes.multisoft',
     [string]$CertificatePath,
-    [switch]$CreateShortcut
+    [switch]$CreateShortcut,
+    [switch]$AllUsersShortcut
 )
 
 $ErrorActionPreference = 'Stop'
@@ -38,7 +39,8 @@ if ($certificate -and $PSCmdlet.ShouldProcess('Certificados raiz del equipo', "C
 }
 $url = 'https://' + $HostName.ToLowerInvariant() + '/login'
 if ($CreateShortcut -and $PSCmdlet.ShouldProcess('Escritorio del usuario actual', 'Crear acceso Multisoft Informes')) {
-    $shortcutPath = Join-Path ([Environment]::GetFolderPath('Desktop')) 'Multisoft - Informes Gerenciales.url'
+    $desktopFolder = if ($AllUsersShortcut) { [Environment]::GetFolderPath('CommonDesktopDirectory') } else { [Environment]::GetFolderPath('Desktop') }
+    $shortcutPath = Join-Path $desktopFolder 'Multisoft - Informes Gerenciales.url'
     Set-Content -LiteralPath $shortcutPath -Encoding ASCII -Value @('[InternetShortcut]', ('URL=' + $url))
 }
 Write-Host "Direccion: $url"
