@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 import { exportRowsToExcel, exportRowsToPdf, type ExportBrandingOverride } from '@/components/ui/export-utils';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -138,8 +139,7 @@ export function BalanceComprobadoTable({
           <EmptyState title="Sin datos de balance comprobado" description="No hay datos disponibles para este balance comprobado." />
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-sm">
+        <ReportTableViewport><table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-slate-700">
               <tr className="border-b border-slate-200">
                 <th className="px-3 py-3 text-left">Codigo</th>
@@ -174,8 +174,7 @@ export function BalanceComprobadoTable({
                 <td className="px-3 py-3 text-right">{formatValue(totals.saldo, moneda)}</td>
               </tr>
             </tfoot>
-          </table>
-        </div>
+          </table></ReportTableViewport>
       )}
     </section>
   );

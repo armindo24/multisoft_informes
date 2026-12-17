@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 import { useMemo } from 'react';
 import { downloadBlob, exportRowsToExcel, exportRowsToPdf } from '@/components/ui/export-utils';
@@ -288,9 +289,9 @@ export function BalanceTable({
         {normalizedRows.length === 0 ? (
           <p role="status" className="px-4 py-3 text-sm text-slate-500">No se encontraron cuentas para los filtros seleccionados.</p>
         ) : (
-          <div className="max-h-[70vh] overflow-auto print:max-h-none print:overflow-visible" tabIndex={0} role="region" aria-label={`Detalle de ${title}`}>
+          <ReportTableViewport label={`Detalle de ${title}`}>
             <table className="min-w-full border-collapse text-sm">
-              <thead className="sticky top-0 z-10 bg-slate-50 text-slate-700 shadow-[0_1px_0_0_#e2e8f0] print:static">
+              <thead className="bg-slate-50 text-slate-700">
                 <tr className="border-b border-slate-200">
                   <th className="px-3 py-3 text-left font-semibold">Cuenta</th>
                   <th className="px-3 py-3 text-left font-semibold">Descripcion</th>
@@ -345,7 +346,7 @@ export function BalanceTable({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ReportTableViewport>
         )}
       </section>
 

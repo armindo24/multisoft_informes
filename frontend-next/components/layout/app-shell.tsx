@@ -110,7 +110,16 @@ export function AppShell({
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   useEffect(() => {
-    try { setSidebarCollapsed(window.localStorage.getItem('multisoft:sidebar-collapsed') === 'true'); } catch {}
+    const notebook = window.matchMedia('(min-width: 1024px) and (max-width: 1439px)');
+    function updateDefaultSidebar() {
+      try {
+        const preference = window.localStorage.getItem('multisoft:sidebar-collapsed');
+        setSidebarCollapsed(preference === null ? notebook.matches : preference === 'true');
+      } catch { setSidebarCollapsed(notebook.matches); }
+    }
+    updateDefaultSidebar();
+    notebook.addEventListener('change', updateDefaultSidebar);
+    return () => notebook.removeEventListener('change', updateDefaultSidebar);
   }, []);
 
   function changeSidebarCollapsed(collapsed: boolean) {

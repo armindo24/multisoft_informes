@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { exportRowsToExcel, exportRowsToPdf, type ExportBrandingOverride } from '@/components/ui/export-utils';
 import { EmptyState } from '@/components/ui/empty-state';
+import styles from './mayor-detail-table.module.css';
 
 type AuxAccount = {
   auxCode: string;
@@ -300,8 +301,8 @@ export function MayorCuentaAuxPanel({
   }
 
   return (
-    <section id="mayor-cuenta-aux" className="scroll-mt-28 space-y-4">
-      <div className="card flex flex-col gap-3 px-5 py-4 md:flex-row md:items-start md:justify-between">
+    <section id="mayor-cuenta-aux" className="min-w-0 scroll-mt-28 space-y-3">
+      <div className="card flex flex-col gap-2 px-3 py-2.5 md:flex-row md:items-start md:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">Libro mayor de auxiliares</h2>
           <p className="mt-1 text-sm text-slate-500">Agrupa auxiliares por cuenta y carga el detalle solo al abrir cada auxiliar para mantener el informe mas liviano.</p>
@@ -326,11 +327,11 @@ export function MayorCuentaAuxPanel({
         </div>
       ) : (
         groups.map((group) => (
-          <div key={group.accountCode} className="card overflow-hidden">
-            <div className="border-b border-slate-200 bg-slate-50 px-5 py-4">
+          <div key={group.accountCode} className="card min-w-0 overflow-hidden">
+            <div className="border-b border-slate-200 bg-slate-50 px-3 py-2.5">
               <h3 className="text-base font-semibold text-slate-900">{group.accountCode} {group.accountName}</h3>
             </div>
-            <div className="space-y-3 px-4 py-4">
+            <div className="space-y-2 p-2 sm:p-3">
               {group.auxiliares.map((aux) => {
                 const key = `${aux.accountCode}:${aux.auxCode}`;
                 const state = states[key];
@@ -354,21 +355,32 @@ export function MayorCuentaAuxPanel({
                       onClick={() => void toggleAux(aux)}
                       onMouseEnter={() => prefetchAux(aux)}
                       onFocus={() => prefetchAux(aux)}
-                      className="flex w-full items-center justify-between px-4 py-3 text-left"
+                      aria-expanded={isOpen}
+                      className="flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left text-sm"
                     >
                       <span className="font-medium text-slate-900">{aux.auxCode} {aux.auxName}</span>
-                      <span className="text-sm text-cyan-700">{isOpen ? 'Ocultar' : 'Ver detalle'}</span>
+                      <span className="shrink-0 text-xs text-cyan-700">{isOpen ? 'Ocultar' : 'Ver detalle'}</span>
                     </button>
 
                     {isOpen ? (
-                      <div className="border-t border-slate-200 px-4 py-4">
+                      <div className="border-t border-slate-200 p-2">
                         {state?.loading ? (
                           <div className="text-sm text-slate-500">Cargando detalle...</div>
                         ) : state?.error ? (
                           <div className="text-sm text-amber-700">{state.error}</div>
                         ) : (
-                          <div className="overflow-x-auto">
-                            <table className="min-w-full text-sm">
+                          <div className={styles.viewport} role="region" aria-label={`Movimientos auxiliares ${aux.auxCode}`} tabIndex={0}>
+                            <table className={`${styles.table} ${styles.auxiliary} ${moneda === 'ambas' ? styles.bothCurrencies : ''}`}>
+                              <colgroup>
+                                <col style={{ width: 86 }} />
+                                <col style={{ width: 40 }} />
+                                <col style={{ width: 64 }} />
+                                <col style={{ width: 68 }} />
+                                <col style={{ width: 44 }} />
+                                <col style={{ width: 82 }} />
+                                <col />
+                                {Array.from({ length: moneda === 'ambas' ? 6 : 3 }, (_, index) => <col key={index} style={{ width: 112 }} />)}
+                              </colgroup>
                               <thead className="bg-slate-50 text-slate-700">
                                 <tr className="border-b border-slate-200">
                                   <th className="px-3 py-3 text-left">Fecha</th>

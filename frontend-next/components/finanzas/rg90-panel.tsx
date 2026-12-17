@@ -475,7 +475,7 @@ export function Rg90Panel({ empresa, periodo, mes, sucursal, tipoInformacion, de
             </div>
           </div>
 
-          <div className="overflow-x-auto" role="region" aria-label={isVentas ? 'Libro RG90 de ventas' : 'Libro RG90 de compras'} tabIndex={0}>
+          <div className={styles.viewport} role="region" aria-label={isVentas ? 'Libro RG90 de ventas' : 'Libro RG90 de compras'} tabIndex={0}>
             {isVentas ? (
               <table className={styles.table}>
                 <colgroup>

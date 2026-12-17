@@ -1,3 +1,9 @@
+.viewport {
+  max-height: min(70vh, 680px);
+  overflow: auto;
+  isolation: isolate;
+}
+
 .table {
   width: 100%;
   min-width: 1240px;
@@ -13,6 +19,10 @@
 }
 
 .table th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f8fafc;
   white-space: normal;
   overflow-wrap: anywhere;
   vertical-align: middle;
@@ -38,6 +48,8 @@
 }
 
 @media print {
+  .viewport { max-height: none; overflow: visible; }
+  .table th { position: static; }
   .table {
     min-width: 0;
     font-size: 8px;

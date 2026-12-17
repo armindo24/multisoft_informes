@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 
 import { exportRowsToExcel, exportRowsToPdf, type ExportBrandingOverride } from '@/components/ui/export-utils';
@@ -296,7 +297,7 @@ export function BalanceIntegralPanel({
 
         <div className="card overflow-hidden">
           <div className={cardTitleClasses()}>Totalizacion general</div>
-          <table className="min-w-full text-sm">
+          <ReportTableViewport><table className="min-w-full text-sm">
             <tbody>
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Debitos ML</td><td className="px-4 py-2 text-right font-semibold">{formatGs(totalLocalDeb)}</td></tr>
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Creditos ML</td><td className="px-4 py-2 text-right font-semibold">{formatGs(totalLocalCre)}</td></tr>
@@ -305,14 +306,14 @@ export function BalanceIntegralPanel({
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Creditos ME</td><td className="px-4 py-2 text-right font-semibold">{formatUs(totalForeignCre)}</td></tr>
               <tr className="border-t border-slate-100 bg-slate-50"><td className="px-4 py-2 font-semibold">Saldo ME</td><td className="px-4 py-2 text-right font-bold">{formatUs(totalForeignDeb - totalForeignCre)}</td></tr>
             </tbody>
-          </table>
+          </table></ReportTableViewport>
         </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="card overflow-hidden">
           <div className={cardTitleClasses()}>Resumen ejecutivo</div>
-          <table className="min-w-full text-sm">
+          <ReportTableViewport><table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-slate-700">
               <tr>
                 <th className="px-4 py-2 text-left">Concepto</th>
@@ -328,26 +329,26 @@ export function BalanceIntegralPanel({
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Total Egresos</td><td className="px-4 py-2 text-right">{fmtCell(localSummary.egresos, 'local', moneda)}</td><td className="px-4 py-2 text-right">{fmtCell(foreignSummary.egresos, 'extranjera', moneda)}</td></tr>
               <tr className="border-t border-slate-100 bg-slate-50"><td className="px-4 py-2 font-semibold">Resultado del Ejercicio</td><td className="px-4 py-2 text-right font-bold">{fmtCell(localSummary.resultado, 'local', moneda)}</td><td className="px-4 py-2 text-right font-bold">{fmtCell(foreignSummary.resultado, 'extranjera', moneda)}</td></tr>
             </tbody>
-          </table>
+          </table></ReportTableViewport>
         </div>
 
         <div className="card overflow-hidden">
           <div className={cardTitleClasses()}>Composicion patrimonial</div>
-          <table className="min-w-full text-sm">
+          <ReportTableViewport><table className="min-w-full text-sm">
             <tbody>
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Activos</td><td className="px-4 py-2 text-right font-semibold">{formatByCurrency(composicion.activos, moneda)}</td></tr>
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Pasivos</td><td className="px-4 py-2 text-right font-semibold">{formatByCurrency(composicion.pasivos, moneda)}</td></tr>
               <tr className="border-t border-slate-100"><td className="px-4 py-2">Patrimonio</td><td className="px-4 py-2 text-right font-semibold">{formatByCurrency(composicion.patrimonio, moneda)}</td></tr>
               <tr className="border-t border-slate-100 bg-slate-50"><td className="px-4 py-2 font-semibold">Total General</td><td className="px-4 py-2 text-right font-bold">{formatByCurrency(totalComposicion, moneda)}</td></tr>
             </tbody>
-          </table>
+          </table></ReportTableViewport>
         </div>
       </div>
 
       <div className="grid gap-4 xl:grid-cols-2">
         <div className="card overflow-hidden">
           <div className={cardTitleClasses()}>Saldos de clientes por auxiliar</div>
-          <table className="min-w-full text-sm">
+          <ReportTableViewport><table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-slate-700">
               <tr>
                 <th className="px-4 py-2 text-left">Cliente</th>
@@ -368,12 +369,12 @@ export function BalanceIntegralPanel({
                 <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Sin datos</td></tr>
               )}
             </tbody>
-          </table>
+          </table></ReportTableViewport>
         </div>
 
         <div className="card overflow-hidden">
           <div className={cardTitleClasses()}>Saldos de proveedores por auxiliar</div>
-          <table className="min-w-full text-sm">
+          <ReportTableViewport><table className="min-w-full text-sm">
             <thead className="bg-slate-50 text-slate-700">
               <tr>
                 <th className="px-4 py-2 text-left">Proveedor</th>
@@ -394,13 +395,13 @@ export function BalanceIntegralPanel({
                 <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Sin datos</td></tr>
               )}
             </tbody>
-          </table>
+          </table></ReportTableViewport>
         </div>
       </div>
 
       <div className="card overflow-hidden">
         <div className={cardTitleClasses()}>Resultados por periodo</div>
-        <table className="min-w-full text-sm">
+        <ReportTableViewport><table className="min-w-full text-sm">
           <thead className="bg-slate-50 text-slate-700">
             <tr>
               <th className="px-4 py-2 text-left">Periodo</th>
@@ -421,7 +422,7 @@ export function BalanceIntegralPanel({
               <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">Sin datos</td></tr>
             )}
           </tbody>
-        </table>
+        </table></ReportTableViewport>
       </div>
     </section>
   );

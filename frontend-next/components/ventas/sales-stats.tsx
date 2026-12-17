@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 import {
   Area,
@@ -240,8 +241,7 @@ export function SalesStats({
                 <h3 className="text-sm font-semibold uppercase tracking-[0.22em] text-slate-500">Top detallado</h3>
                 <p className="mt-1 text-sm text-slate-500">Resumen porcentual del ranking.</p>
               </div>
-              <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <ReportTableViewport><table className="min-w-full divide-y divide-slate-200 text-sm">
                   <thead className="bg-slate-50 text-left text-slate-600">
                     <tr>
                       <th className="px-3 py-2 font-semibold">Nombre</th>
@@ -261,8 +261,7 @@ export function SalesStats({
                       );
                     })}
                   </tbody>
-                </table>
-              </div>
+                </table></ReportTableViewport>
             </div>
           </section>
         </div>

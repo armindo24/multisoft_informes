@@ -51,6 +51,16 @@
   overflow-wrap: anywhere;
 }
 
+.auxiliary tbody td:nth-child(6),
+.auxiliary tbody td:nth-child(7) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.auxiliary tbody td:nth-child(8) {
+  white-space: nowrap;
+}
+
 .table tr > :last-child {
   position: sticky;
   right: 0;

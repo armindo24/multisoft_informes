@@ -10,6 +10,7 @@ import { ReportNoticeButton } from '@/components/ui/report-notice-button';
 import { ReportScheduleButton } from '@/components/ui/report-schedule-button';
 import { ReportTaskButton } from '@/components/ui/report-task-button';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 
 export type DataColumn<T extends Record<string, unknown>> = {
   key: keyof T | string;
@@ -64,7 +65,7 @@ export function DataTable<T extends Record<string, unknown>>({
   scheduleConfig,
   tableClassName,
   pdfOptions,
-  compact = false,
+  compact = true,
 }: {
   title: string;
   compact?: boolean;
@@ -165,7 +166,7 @@ export function DataTable<T extends Record<string, unknown>>({
   }
 
   return (
-    <section className="card overflow-hidden">
+    <section className="card min-w-0 overflow-hidden">
       <div className={compact ? 'border-b border-slate-200 px-3 py-2' : 'border-b border-slate-200 px-4 py-3'}>
         <div className="flex flex-col gap-3 xl:flex-row xl:items-end xl:justify-between">
           <div>
@@ -216,9 +217,9 @@ export function DataTable<T extends Record<string, unknown>>({
         </div>
       ) : (
         <>
-          <div className="max-h-[72vh] overflow-auto">
-            <table className={`w-full min-w-[920px] divide-y divide-slate-200 ${compact ? 'text-xs [&_td]:py-2 [&_th]:py-2' : 'text-sm'} ${tableClassName || ''}`}>
-              <thead className="sticky top-0 z-[1] bg-slate-50 text-left text-slate-600 shadow-[0_1px_0_#e2e8f0]">
+          <ReportTableViewport label={title}>
+            <table className={`w-full divide-y divide-slate-200 ${compact ? 'text-xs [&_td]:py-2 [&_th]:py-2' : 'text-sm'} ${tableClassName || ''}`}>
+              <thead className="bg-slate-50 text-left text-slate-600">
                 <tr>
                   {normalizedColumns.map((column) => (
                     <th
@@ -259,6 +260,7 @@ export function DataTable<T extends Record<string, unknown>>({
                       return (
                         <td
                           key={String(column.key)}
+                          data-report-value={column.type || 'text'}
                           title={column.type === 'badge' ? undefined : formattedValue}
                           className={`px-4 py-2.5 align-top text-slate-700 ${column.align === 'right' ? 'text-right tabular-nums' : column.align === 'center' ? 'text-center' : 'text-left'} ${column.className || ''}`}
                         >
@@ -270,7 +272,7 @@ export function DataTable<T extends Record<string, unknown>>({
                 ))}
               </tbody>
             </table>
-          </div>
+          </ReportTableViewport>
 
           <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
             <div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet, Search, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { getVentaDetalle } from '@/lib/api';
@@ -272,8 +273,7 @@ export function SalesTable({
                   <div className="text-sm text-slate-600">{items.length} comprobantes</div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <ReportTableViewport><table className="min-w-full divide-y divide-slate-200 text-sm">
                     <thead className="bg-white text-left text-slate-600">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Detalle</th>
@@ -303,7 +303,7 @@ export function SalesTable({
                           <td className="px-3 py-2 text-slate-700">{`${row.cod_tp_comp || ''} - ${row.comp_numero || ''}`}</td>
                           <td className="px-3 py-2 text-slate-700">{String(row.razon_social || row.cliente || '-')}</td>
                           <td className="px-3 py-2 text-slate-700">{String(row.ruc || '-')}</td>
-                          <td className="px-3 py-2 text-slate-700">{String(row.fecha || '').slice(0, 10) || '-'}</td>
+                          <td data-report-value="date" className="px-3 py-2 text-slate-700">{String(row.fecha || '').slice(0, 10) || '-'}</td>
                           <td className="px-3 py-2 text-right text-slate-700">{money(row.total_iva)}</td>
                           <td className="px-3 py-2 text-right text-slate-700">{money(row.to_gravado)}</td>
                           <td className="px-3 py-2 text-right text-slate-700">{money(row.totaldescuento)}</td>
@@ -311,8 +311,7 @@ export function SalesTable({
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </table></ReportTableViewport>
               </div>
             ))}
           </div>
@@ -389,8 +388,7 @@ export function SalesTable({
               ) : detailRows.length === 0 ? (
                 <div className="text-sm text-slate-500">No se encontraron lineas para este comprobante.</div>
               ) : (
-                <div className="overflow-x-auto">
-                  <table className="min-w-full divide-y divide-slate-200 text-sm">
+                <ReportTableViewport><table className="min-w-full divide-y divide-slate-200 text-sm">
                     <thead className="bg-slate-50 text-left text-slate-600">
                       <tr>
                         <th className="px-3 py-2 font-semibold">Dep.</th>
@@ -417,8 +415,7 @@ export function SalesTable({
                         </tr>
                       ))}
                     </tbody>
-                  </table>
-                </div>
+                  </table></ReportTableViewport>
               )}
             </div>
 

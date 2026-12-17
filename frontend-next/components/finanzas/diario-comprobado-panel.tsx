@@ -1,5 +1,6 @@
 'use client';
 
+import { ReportTableViewport } from '@/components/ui/report-table-viewport';
 import { FileDown, FileSpreadsheet } from 'lucide-react';
 
 import { exportRowsToExcel, exportRowsToPdf, type ExportBrandingOverride } from '@/components/ui/export-utils';
@@ -264,8 +265,7 @@ export function DiarioComprobadoPanel({
             <div className="border-b border-slate-200 px-5 py-4">
               <h3 className="text-base font-semibold text-slate-900">Total general</h3>
             </div>
-            <div className="overflow-x-auto">
-              <table className="min-w-full text-sm">
+            <ReportTableViewport><table className="min-w-full text-sm">
                 <thead className="bg-slate-50 text-slate-700">
                   <tr className="border-b border-slate-200">
                     <th className="px-4 py-3 text-left">Moneda</th>
@@ -292,8 +292,7 @@ export function DiarioComprobadoPanel({
                     </tr>
                   ) : null}
                 </tbody>
-              </table>
-            </div>
+              </table></ReportTableViewport>
           </div>
 
           {ordered.map(([key, groupData]) => {
@@ -313,8 +312,7 @@ export function DiarioComprobadoPanel({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto">
-                  <table className="min-w-full text-sm">
+                <ReportTableViewport><table className="min-w-full text-sm">
                     <thead className="bg-slate-50 text-slate-700">
                       <tr className="border-b border-slate-200">
                         <th className="px-3 py-3 text-left">Sec.</th>
@@ -366,8 +364,7 @@ export function DiarioComprobadoPanel({
                         ) : null}
                       </tr>
                     </tfoot>
-                  </table>
-                </div>
+                  </table></ReportTableViewport>
               </div>
             );
           })}
